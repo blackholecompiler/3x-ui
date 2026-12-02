@@ -199,7 +199,7 @@ reads as a broken repo, not a missing step. Run `make dist-stub` once; every
     make verify   # gen-check + lint + typecheck + test + build + build-storybook + docs-openapi-check
 
 That is the *fast* gate, not all of CI. `ci.yml` also runs `make race`,
-`make vulncheck`, a live-Postgres job (where a SKIP counts as a failure),
+`make vulncheck`,
 `make node-e2e` (a real master and node panel, `internal/nodee2e/`),
 `make xray-e2e` (the `XRAY_E2E_BINARY` tests against the core pinned in `go.mod`,
 run as a real child process) and a 30s fuzz smoke on

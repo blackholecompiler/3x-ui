@@ -140,14 +140,13 @@ configs for the same inbound.
 
 ## What CI runs
 
-`.github/workflows/ci.yml`, on every pull request touching Go or frontend code.
-It is paths-filtered, so a docs-only or workflow-only change produces no run.
+CI runs for matching Go, frontend and Docker changes on pushes and pull requests.
+The workflow also supports manual runs.
 
 | job | what it proves |
 | --- | --- |
 | `go-test` | `go test -shuffle=on -count=1` over every package except `frontend/node_modules` |
 | `race` | the same set under `-race -shuffle=on` |
-| `postgres-durable-first` | live PostgreSQL 16: the `PostgresCommitFailure` tests plus `TestHostAutoMigrateCreatesColumns_Postgres` and `TestMigrate_Postgres`. Both steps COUNT passes rather than assert on SKIP, so a renamed or deleted test fails the job |
 | `xray-e2e` | `make xray-e2e`: the `XRAY_E2E_BINARY` tests in `internal/xray/`, `internal/web/service/` and `internal/amneziawgnet/` against the core pinned in `go.mod`, run as a real child process. A skip naming the binary fails the job |
 | `govulncheck` | known vulnerabilities |
 | `golangci` | `golangci-lint` |
@@ -156,8 +155,7 @@ It is paths-filtered, so a docs-only or workflow-only change produces no run.
 | `frontend` | lint, format:check, typecheck, `npm test` (Vitest + headless-Chromium Storybook), build, build-storybook, `npm audit` |
 
 **What CI does NOT prove.** These test families `t.Skip` unless an environment
-variable is set. CI sets the PostgreSQL ones in `postgres-durable-first` and
-`XRAY_E2E_BINARY` in `xray-e2e` only, so every other job still skips them:
+variable is set. The fork runs SQLite in CI and sets `XRAY_E2E_BINARY` in `xray-e2e`.
 
 | gate | covers |
 | --- | --- |
