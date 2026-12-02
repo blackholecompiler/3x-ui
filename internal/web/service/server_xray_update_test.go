@@ -189,6 +189,13 @@ func TestUpdateXray(t *testing.T) {
 			if err := os.WriteFile(binary, []byte(installed), 0o755); err != nil {
 				t.Fatal(err)
 			}
+			saved := filepath.Join(dbDir, "xray", xray.GetBinaryName())
+			if err := os.MkdirAll(filepath.Dir(saved), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(saved, []byte(installed), 0o755); err != nil {
+				t.Fatal(err)
+			}
 			running := startFakeCore(t)
 			if tc.conflict {
 				for _, tag := range []string{"first", "second"} {
@@ -221,6 +228,13 @@ func TestUpdateXray(t *testing.T) {
 			}
 			if string(got) != tc.wantBinary {
 				t.Fatalf("installed core:\n%s\nwant:\n%s", got, tc.wantBinary)
+			}
+			persisted, err := os.ReadFile(saved)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(persisted) != fakeXrayCore(tc.wantVersion, true) {
+				t.Fatalf("persisted core does not match running version %s", tc.wantVersion)
 			}
 			leftovers, err := filepath.Glob(filepath.Join(binFolder, ".*"))
 			if err != nil || len(leftovers) > 0 {

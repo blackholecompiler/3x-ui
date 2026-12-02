@@ -327,6 +327,9 @@ const (
 // jobs) which the panel relies on for periodic maintenance and monitoring.
 func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	if restartXray {
+		if err := xray.RestoreInstalledBinary(); err != nil {
+			logger.Warning("restore panel-installed xray failed:", err)
+		}
 		err := s.xrayService.RestartXrayFrom(true, service.XrayOriginPanelStartup)
 		if err != nil {
 			logger.Warning("start xray failed:", err)

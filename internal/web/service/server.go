@@ -1187,7 +1187,12 @@ func parseXrayDigestSHA256(dgst []byte) (string, error) {
 	return "", fmt.Errorf("xray checksum: no SHA2-256 entry in digest")
 }
 
+var binaryUpdateMu sync.Mutex
+
 func (s *ServerService) UpdateXray(version string) error {
+	binaryUpdateMu.Lock()
+	defer binaryUpdateMu.Unlock()
+
 	versions, err := s.GetXrayVersions()
 	if err != nil {
 		return err
@@ -1293,6 +1298,9 @@ func (s *ServerService) UpdateXray(version string) error {
 		return fmt.Errorf("xray %s is installed, but the restart failed: %w", version, err)
 	}
 
+	if err := xray.PersistInstalledBinary(); err != nil {
+		return fmt.Errorf("xray %s is running, but could not be saved for the next container: %w", version, err)
+	}
 	return nil
 }
 
